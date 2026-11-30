@@ -68,7 +68,7 @@ class MatchLifecycleTest {
 
     @Test
     void hostStartsTheMatchAtTheCurrentTime() {
-        Session result = start.start(CODE, HOST, TEN_MINUTES);
+        Session result = start.start(CODE, HOST, TEN_MINUTES, null);
 
         assertThat(result.match()).contains(new Match(NOW, TEN_MINUTES));
         assertThat(match().isFinished()).isFalse();
@@ -77,8 +77,15 @@ class MatchLifecycleTest {
     }
 
     @Test
+    void hostStartsTheMatchWithAGoalLimit() {
+        start.start(CODE, HOST, TEN_MINUTES, 3);
+
+        assertThat(match().goalLimit()).isEqualTo(3);
+    }
+
+    @Test
     void finishesTheMatchWhenTheTimeIsUp() {
-        start.start(CODE, HOST, TEN_MINUTES);
+        start.start(CODE, HOST, TEN_MINUTES, null);
         clock.now = NOW.plus(TEN_MINUTES);
 
         tasks.get(0).run();
@@ -90,7 +97,7 @@ class MatchLifecycleTest {
 
     @Test
     void triesAgainWhenTheSchedulerFiresEarly() {
-        start.start(CODE, HOST, TEN_MINUTES);
+        start.start(CODE, HOST, TEN_MINUTES, null);
         clock.now = NOW.plus(TEN_MINUTES).minusMillis(1);
 
         tasks.get(0).run();
@@ -104,7 +111,7 @@ class MatchLifecycleTest {
 
     @Test
     void hostEndsTheMatchEarlyAndTheTimerStaysQuiet() {
-        start.start(CODE, HOST, TEN_MINUTES);
+        start.start(CODE, HOST, TEN_MINUTES, null);
 
         assertThat(finish.finish(CODE, HOST).match().orElseThrow().isFinished()).isTrue();
         clock.now = NOW.plus(TEN_MINUTES);
@@ -116,10 +123,10 @@ class MatchLifecycleTest {
 
     @Test
     void theTimerOfAnOldMatchIgnoresTheNewOne() {
-        start.start(CODE, HOST, TEN_MINUTES);
+        start.start(CODE, HOST, TEN_MINUTES, null);
         finish.finish(CODE, HOST);
         clock.now = NOW.plusSeconds(1);
-        start.start(CODE, HOST, TEN_MINUTES);
+        start.start(CODE, HOST, TEN_MINUTES, null);
         clock.now = NOW.plus(TEN_MINUTES);
 
         tasks.get(0).run();
@@ -140,7 +147,7 @@ class MatchLifecycleTest {
             }
         });
 
-        failing.start(CODE, HOST, TEN_MINUTES);
+        failing.start(CODE, HOST, TEN_MINUTES, null);
 
         assertThat(match().isFinished()).isFalse();
     }
@@ -153,8 +160,8 @@ class MatchLifecycleTest {
 
     @Test
     void otherPlayersCannotControlTheMatch() {
-        assertThatThrownBy(() -> start.start(CODE, ANA, TEN_MINUTES)).isInstanceOf(NotHostException.class);
-        start.start(CODE, HOST, TEN_MINUTES);
+        assertThatThrownBy(() -> start.start(CODE, ANA, TEN_MINUTES, null)).isInstanceOf(NotHostException.class);
+        start.start(CODE, HOST, TEN_MINUTES, null);
         assertThatThrownBy(() -> finish.finish(CODE, ANA)).isInstanceOf(NotHostException.class);
         assertThatThrownBy(() -> teamSize.change(CODE, ANA, 3)).isInstanceOf(NotHostException.class);
         assertThat(match().isFinished()).isFalse();
@@ -164,7 +171,7 @@ class MatchLifecycleTest {
     void failsWhenTheSessionDoesNotExist() {
         SessionCode unknown = new SessionCode("ZZZZZZ");
 
-        assertThatThrownBy(() -> start.start(unknown, HOST, TEN_MINUTES))
+        assertThatThrownBy(() -> start.start(unknown, HOST, TEN_MINUTES, null))
                 .isInstanceOf(SessionNotFoundException.class);
         assertThatThrownBy(() -> finish.finish(unknown, HOST)).isInstanceOf(SessionNotFoundException.class);
         assertThatThrownBy(() -> teamSize.change(unknown, HOST, 3)).isInstanceOf(SessionNotFoundException.class);

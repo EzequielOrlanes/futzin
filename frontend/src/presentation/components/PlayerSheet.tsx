@@ -56,7 +56,11 @@ export function PlayerSheet({ code, player, team, match, api, onChanged, onClose
         </header>
 
         <div className="actions">
-          <button autoFocus disabled={saving} onClick={() => save(() => api.addGoal(code, player.number))}>
+          <button
+            autoFocus
+            disabled={saving || match.goalLimitReached}
+            onClick={() => save(() => api.addGoal(code, player.number))}
+          >
             <span aria-hidden="true">⚽ </span>Marcar gol
           </button>
           <button
@@ -67,7 +71,8 @@ export function PlayerSheet({ code, player, team, match, api, onChanged, onClose
             <span aria-hidden="true">👟 </span>Marcar assistência
           </button>
         </div>
-        {!assistAllowed && <p className="hint">A assistência é marcada depois do gol de um colega.</p>}
+        {match.goalLimitReached && <p className="hint">Limite de gols atingido.</p>}
+        {!assistAllowed &&<p className="hint">A assistência é marcada depois do gol de um colega.</p>}
 
         {(lastGoal || lastAssist) && (
           <div className="actions">

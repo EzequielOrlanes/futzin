@@ -29,8 +29,25 @@ describe('StartMatchForm', () => {
     fireEvent.change(screen.getByLabelText('Duração (minutos)'), { target: { value: '5' } })
     await submit()
 
-    expect(api.startMatch).toHaveBeenCalledWith('FUT123', 5)
+    expect(api.startMatch).toHaveBeenCalledWith('FUT123', 5, undefined)
     expect(onStarted).toHaveBeenCalledWith(session)
+  })
+
+  it('envia o limite de gols escolhido', async () => {
+    const { api } = setup()
+    api.startMatch.mockResolvedValue(session)
+
+    fireEvent.change(screen.getByLabelText('Limite de gols (opcional)'), { target: { value: '3' } })
+    await submit()
+
+    expect(api.startMatch).toHaveBeenCalledWith('FUT123', 10, 3)
+  })
+
+  it('repete a duração e o limite da última partida', () => {
+    setup({ ...session, match: match({ finished: true, durationSeconds: 420, goalLimit: 2 }) })
+
+    expect(screen.getByLabelText('Duração (minutos)')).toHaveValue(7)
+    expect(screen.getByLabelText('Limite de gols (opcional)')).toHaveValue(2)
   })
 
   it('usa 10 minutos por padrão', () => {

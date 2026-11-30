@@ -33,7 +33,7 @@ describe('RotationSummary', () => {
     const summary = show({ rotation: { loser: 'blue', drawn: true, entered: [3], left: [2] } })
 
     expect(summary).toHaveTextContent('Empate!')
-    expect(summary).toHaveTextContent('O sorteio definiu o Azul como time que sai primeiro.')
+    expect(summary).toHaveTextContent('O sorteio definiu o Azul como time que sai.')
   })
 
   it('informa quando não há troca', () => {

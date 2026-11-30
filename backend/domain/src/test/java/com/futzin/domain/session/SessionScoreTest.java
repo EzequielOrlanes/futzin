@@ -143,6 +143,48 @@ class SessionScoreTest {
         assertThat(goals(copy)).extracting(Goal::id).containsExactly(1, 2);
     }
 
+    @Test
+    void reachingTheGoalLimitWaitsForTheHostAndBlocksNewGoals() {
+        Session session = limitedTo(2);
+        session.recordGoal(1, NOW);
+        assertThat(session.match().orElseThrow().isGoalLimitReached()).isFalse();
+
+        session.recordGoal(1, NOW);
+
+        assertThat(session.match().orElseThrow().isGoalLimitReached()).isTrue();
+        assertThat(session.match().orElseThrow().isFinished()).isFalse();
+        assertThatThrownBy(() -> session.recordGoal(2, NOW))
+                .isInstanceOf(MatchNotAllowedException.class)
+                .hasMessageContaining("limite de gols");
+    }
+
+    @Test
+    void theDecidingGoalCanBeAssistedOrUndone() {
+        Session session = limitedTo(1);
+        session.recordGoal(1, NOW);
+
+        session.recordAssist(3, NOW);
+        session.removeGoal(1, NOW);
+
+        assertThat(session.match().orElseThrow().isGoalLimitReached()).isFalse();
+        session.recordGoal(2, NOW);
+        assertThat(session.match().orElseThrow().isGoalLimitReached()).isTrue();
+    }
+
+    @Test
+    void withoutAGoalLimitTheMatchNeverReachesIt() {
+        Session session = started(2);
+        IntStream.range(0, 30).forEach(n -> session.recordGoal(1, NOW));
+
+        assertThat(session.match().orElseThrow().isGoalLimitReached()).isFalse();
+    }
+
+    private static Session limitedTo(int goalLimit) {
+        Session session = sessionWith(4);
+        session.startMatch(TEN_MINUTES, goalLimit, NOW, bound -> 0);
+        return session;
+    }
+
     private static java.util.List<Goal> goals(Session session) {
         return session.match().orElseThrow().goals();
     }

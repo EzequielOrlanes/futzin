@@ -41,9 +41,11 @@ Para o Mermaid renderizar no GitHub: coloque todo rótulo entre aspas (`A["Time 
 
 ## 4. Testes
 
-- Liste apenas testes adicionados, alterados ou removidos no diff.
+- Liste apenas os testes do diff que mudam o comportamento verificado: novos, removidos ou com cenário ou resultado esperado diferente.
+- Ignore ajustes mecânicos, como mudança de assinatura, renomeação, imports, formatação, mocks ou dados de apoio que não mudam o que o teste garante. Na dúvida, leia o teste antes e depois.
+- Marque os removidos com "(removido)". Se só houver ajustes mecânicos, escreva "Sem mudança de comportamento nos testes".
 - Uma linha por classe de teste no JUnit; no Vitest, uma por `describe` principal (ou por arquivo, se não houver).
-- Em cada linha, os nomes exatos dos testes alterados no código (método ou `@DisplayName` no JUnit, `it`/`test` no Vitest), separados por vírgula.
+- Em cada linha, os nomes exatos desses testes (método ou `@DisplayName` no JUnit, `it`/`test` no Vitest), separados por vírgula.
 - Uma única frase curta por linha resumindo as regras que o grupo garante.
 - Se não houver testes, escreva "Este PR não inclui testes".
 - Não afirme que os testes passam sem tê-los executado nesta sessão.

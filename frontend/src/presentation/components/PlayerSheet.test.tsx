@@ -14,7 +14,7 @@ const goal = (id: number, scorer: number, assistant: number | null = null): Goal
   assistant,
 })
 
-function setup(goals: Goal[] = []) {
+function setup(goals: Goal[] = [], goalLimitReached = false) {
   const api = fakeApi()
   api.addGoal.mockResolvedValue(session)
   api.addAssist.mockResolvedValue(session)
@@ -27,7 +27,7 @@ function setup(goals: Goal[] = []) {
       code="FUT123"
       player={player}
       team="red"
-      match={match({ goals })}
+      match={match({ goals, goalLimitReached })}
       api={api}
       onChanged={onChanged}
       onClose={onClose}
@@ -95,6 +95,13 @@ describe('PlayerSheet', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('Sem permissão')
     expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('bloqueia novos gols no limite, mas permite desfazer', () => {
+    setup([goal(1, 1)], true)
+
+    expect(screen.getByRole('button', { name: 'Marcar gol' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Desfazer gol' })).toBeEnabled()
   })
 
   it('fecha pelo botão', async () => {

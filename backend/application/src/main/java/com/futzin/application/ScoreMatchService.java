@@ -1,6 +1,6 @@
 package com.futzin.application;
 
-import com.futzin.application.port.in;
+import com.futzin.application.port.in.ScoreMatch;
 import com.futzin.application.port.out.SessionRepository;
 import com.futzin.domain.session.Goal;
 import com.futzin.domain.session.PlayerId;

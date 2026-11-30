@@ -11,14 +11,22 @@ import java.util.function.UnaryOperator;
 /**
  * Partida com cronômetro regressivo e os gols marcados, em ordem.
  *
+ * @param goalLimit gols que um time precisa para a partida acabar; nulo se não houver limite
  * @param finishedAt nulo enquanto a partida não for encerrada
  * @param rotation nula se não houve troca com a reserva
  */
 public record Match(
-        Instant startedAt, Duration duration, List<Goal> goals, Instant finishedAt, Rotation rotation) {
+        Instant startedAt,
+        Duration duration,
+        Integer goalLimit,
+        List<Goal> goals,
+        Instant finishedAt,
+        Rotation rotation) {
 
     public static final Duration MIN_DURATION = Duration.ofMinutes(1);
     public static final Duration MAX_DURATION = Duration.ofMinutes(90);
+    public static final int MIN_GOAL_LIMIT = 1;
+    public static final int MAX_GOAL_LIMIT = 20;
 
     public Match {
         Objects.requireNonNull(startedAt);
@@ -28,11 +36,25 @@ public record Match(
             throw new IllegalArgumentException("A partida dura de " + MIN_DURATION.toMinutes() + " a "
                     + MAX_DURATION.toMinutes() + " minutos");
         }
+        if (goalLimit != null && (goalLimit < MIN_GOAL_LIMIT || goalLimit > MAX_GOAL_LIMIT)) {
+            throw new IllegalArgumentException(
+                    "O limite vai de " + MIN_GOAL_LIMIT + " a " + MAX_GOAL_LIMIT + " gols");
+        }
+    }
+
+    /** Partida recém-iniciada, sem limite de gols. */
+    public Match(Instant startedAt, Duration duration) {
+        this(startedAt, duration, null);
     }
 
     /** Partida recém-iniciada. */
-    public Match(Instant startedAt, Duration duration) {
-        this(startedAt, duration, List.of(), null, null);
+    public Match(Instant startedAt, Duration duration, Integer goalLimit) {
+        this(startedAt, duration, goalLimit, List.of(), null, null);
+    }
+
+    /** Se um dos times já fez os gols que encerram a partida. */
+    public boolean isGoalLimitReached() {
+        return goalLimit != null && (scoreOf(Team.RED) >= goalLimit || scoreOf(Team.BLUE) >= goalLimit);
     }
 
     public boolean isFinished() {
@@ -79,10 +101,10 @@ public record Match(
     }
 
     Match finished(Instant when, Rotation applied) {
-        return new Match(startedAt, duration, goals, Objects.requireNonNull(when), applied);
+        return new Match(startedAt, duration, goalLimit, goals, Objects.requireNonNull(when), applied);
     }
 
     private Match withGoals(List<Goal> updated) {
-        return new Match(startedAt, duration, updated, finishedAt, rotation);
+        return new Match(startedAt, duration, goalLimit, updated, finishedAt, rotation);
     }
 }

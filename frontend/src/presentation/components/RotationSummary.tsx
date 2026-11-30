@@ -13,7 +13,7 @@ export function RotationSummary({ session, match }: { session: Session; match: M
       <h2>{winner ? `Vitória do ${TEAM_NAMES[winner]}!` : 'Empate!'}</h2>
       {rotation ? (
         <>
-          {rotation.drawn && <p>O sorteio definiu o {TEAM_NAMES[rotation.loser]} como time que sai primeiro.</p>}
+          {rotation.drawn && <p>O sorteio definiu o {TEAM_NAMES[rotation.loser]} como time que sai.</p>}
           <p className="swap in">
             <strong>Entraram</strong> {names(rotation.entered)}
           </p>

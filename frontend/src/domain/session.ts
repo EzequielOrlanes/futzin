@@ -18,6 +18,7 @@ export interface Participant {
 
 export const DEFAULT_MATCH_MINUTES = 10
 export const MAX_MATCH_MINUTES = 90
+export const MAX_GOAL_LIMIT = 20
 
 export interface Goal {
   id: number
@@ -40,6 +41,10 @@ export interface Match {
   durationSeconds: number
   /** Calculado pelo servidor no momento da resposta. */
   remainingMillis: number
+  /** Nulo quando a partida não tem limite de gols. */
+  goalLimit: number | null
+  /** Um time atingiu o limite: a partida aguarda o anfitrião encerrá-la. */
+  goalLimitReached: boolean
   redScore: number
   blueScore: number
   goals: Goal[]
