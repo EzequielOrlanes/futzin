@@ -31,6 +31,8 @@ public record SessionResponse(
             String startedAt,
             long durationSeconds,
             long remainingMillis,
+            Integer goalLimit,
+            boolean goalLimitReached,
             int redScore,
             int blueScore,
             List<GoalResponse> goals,
@@ -60,6 +62,8 @@ public record SessionResponse(
                 match.startedAt().toString(),
                 match.duration().toSeconds(),
                 match.remainingAt(now).toMillis(),
+                match.goalLimit(),
+                match.isGoalLimitReached(),
                 match.scoreOf(Team.RED),
                 match.scoreOf(Team.BLUE),
                 match.goals().stream()

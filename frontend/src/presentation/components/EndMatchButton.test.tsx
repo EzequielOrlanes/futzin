@@ -7,10 +7,10 @@ import { EndMatchButton } from './EndMatchButton'
 
 const session: Session = { code: 'FUT123', youAreHost: true, teamSize: 5, red: [], blue: [], queue: [] }
 
-function setup() {
+function setup(goalLimitReached = false) {
   const api = fakeApi()
   const onEnded = vi.fn()
-  render(<EndMatchButton code="FUT123" api={api} onEnded={onEnded} />)
+  render(<EndMatchButton code="FUT123" api={api} onEnded={onEnded} goalLimitReached={goalLimitReached} />)
   return { api, onEnded }
 }
 
@@ -30,6 +30,18 @@ describe('EndMatchButton', () => {
 
     expect(api.finishMatch).toHaveBeenCalledWith('FUT123')
     expect(onEnded).toHaveBeenCalledWith(session)
+  })
+
+  it('pede a confirmação assim que o limite de gols é atingido', async () => {
+    const { api } = setup(true)
+    api.finishMatch.mockResolvedValue(session)
+
+    expect(screen.getByText(/Limite de gols atingido/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Continuar jogando' })).not.toBeInTheDocument()
+    expect(api.finishMatch).not.toHaveBeenCalled()
+    await click('Confirmar encerramento')
+
+    expect(api.finishMatch).toHaveBeenCalledWith('FUT123')
   })
 
   it('permite desistir', async () => {

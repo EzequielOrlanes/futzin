@@ -46,12 +46,14 @@ Estados da partida: `lobby` → `em_andamento` → `encerrada`. Pausa e acrésci
 - A troca é automática, assim que a partida termina.
 - Os primeiros da reserva, até o tamanho de um time, entram no time que perdeu.
 - Com menos reservas que o tamanho do time, os perdedores que continuam são sorteados.
-- No empate, o time que perde é sorteado. Ele recebe os primeiros reservas, e os seguintes entram no outro time.
+- No empate, o time que sai é sorteado. Havendo reservas para dois times completos, os dois saem: o sorteado recebe os primeiros reservas, e os seguintes entram no outro.
 - Quem sai vai para o fim da reserva; quem não coube continua na frente.
 - Futuro (ainda não implementado): quando um titular sair da sessão, o primeiro da reserva ocupa a vaga.
 
 ### Fim da partida
 - A partida termina quando o tempo acaba ou quando o anfitrião a encerra, com confirmação.
+- Ao iniciar, o anfitrião escolhe a duração e, se quiser, um limite de 1 a 20 gols. O formulário repete a última escolha.
+- Quando um time atinge o limite, o app pede ao anfitrião a confirmação do fim. Até lá não entram novos gols, mas é possível desfazer um gol ou marcar a assistência. O cronômetro continua correndo.
 
 ### Cronômetro
 - Regressivo, com pausa e acréscimo.

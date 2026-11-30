@@ -85,15 +85,27 @@ class SessionRotationTest {
         assertThat(numbers(session.playersOf(loser))).containsExactly(11, 12, 13, 14, 15);
     }
 
-    @Test
-    void onADrawTheReservesBeyondOneTeamEnterTheOtherOne() {
-        Session session = started(17);
+    @ParameterizedTest
+    @CsvSource({"15", "19"})
+    void onADrawWithoutTwoFullTeamsWaitingOnlyOneTeamLeaves(int players) {
+        Session session = started(players);
 
         session.finishMatch(NOW, FIRST);
 
         assertThat(numbers(session.playersOf(Team.RED))).containsExactly(11, 12, 13, 14, 15);
-        assertThat(numbers(session.playersOf(Team.BLUE))).containsExactly(6, 8, 10, 16, 17);
-        assertThat(numbers(session.queue())).containsExactly(1, 3, 5, 7, 9, 2, 4);
+        assertThat(numbers(session.playersOf(Team.BLUE))).containsExactly(2, 4, 6, 8, 10);
+        assertThat(numbers(session.queue())).endsWith(1, 3, 5, 7, 9).hasSize(players - 10);
+    }
+
+    @Test
+    void onADrawWithExactlyTwoFullTeamsWaitingBothTeamsLeave() {
+        Session session = started(20);
+
+        session.finishMatch(NOW, FIRST);
+
+        assertThat(numbers(session.playersOf(Team.RED))).containsExactly(11, 12, 13, 14, 15);
+        assertThat(numbers(session.playersOf(Team.BLUE))).containsExactly(16, 17, 18, 19, 20);
+        assertThat(numbers(session.queue())).containsExactly(1, 3, 5, 7, 9, 2, 4, 6, 8, 10);
     }
 
     @Test

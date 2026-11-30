@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { SessionApi } from '../../domain/ports'
-import { DEFAULT_MATCH_MINUTES, MAX_MATCH_MINUTES, type Session } from '../../domain/session'
+import { DEFAULT_MATCH_MINUTES, MAX_GOAL_LIMIT, MAX_MATCH_MINUTES, type Session } from '../../domain/session'
 import { TeamSizeSelect } from './TeamSizeSelect'
 
 interface Props {
@@ -11,7 +11,11 @@ interface Props {
 
 /** Controles do anfitrião entre uma partida e outra. */
 export function StartMatchForm({ session, api, onStarted }: Props) {
-  const [minutes, setMinutes] = useState(String(DEFAULT_MATCH_MINUTES))
+  // Repete as escolhas da última partida.
+  const [minutes, setMinutes] = useState(() =>
+    String(session.match ? session.match.durationSeconds / 60 : DEFAULT_MATCH_MINUTES),
+  )
+  const [goalLimit, setGoalLimit] = useState(() => String(session.match?.goalLimit ?? ''))
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState('')
 
@@ -35,7 +39,7 @@ export function StartMatchForm({ session, api, onStarted }: Props) {
 
   function start(event: FormEvent) {
     event.preventDefault()
-    void save(() => api.startMatch(session.code, Number(minutes)))
+    void save(() => api.startMatch(session.code, Number(minutes), goalLimit ? Number(goalLimit) : undefined))
   }
 
   return (
@@ -55,6 +59,18 @@ export function StartMatchForm({ session, api, onStarted }: Props) {
           required
           value={minutes}
           onChange={(event) => setMinutes(event.target.value)}
+        />
+      </label>
+      <label>
+        Limite de gols (opcional)
+        <input
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={MAX_GOAL_LIMIT}
+          placeholder="Sem limite"
+          value={goalLimit}
+          onChange={(event) => setGoalLimit(event.target.value)}
         />
       </label>
       {hasEmptyTeam ? (

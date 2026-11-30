@@ -32,12 +32,12 @@ public class StartMatchService implements StartMatch {
     }
 
     @Override
-    public Session start(SessionCode code, PlayerId requester, Duration duration) {
+    public Session start(SessionCode code, PlayerId requester, Duration duration, Integer goalLimit) {
         Session started = sessions.update(code, session -> {
                     if (!session.isHost(requester)) {
                         throw new NotHostException();
                     }
-                    session.startMatch(duration, clock.instant(), random);
+                    session.startMatch(duration, goalLimit, clock.instant(), random);
                     return session.copy();
                 })
                 .orElseThrow(() -> new SessionNotFoundException(code));

@@ -48,6 +48,8 @@ describe('lances', () => {
     startedAt: 'a',
     durationSeconds: 600,
     remainingMillis: 1,
+    goalLimit: null,
+    goalLimitReached: false,
     finished: false,
     rotation: null,
     redScore: 2,

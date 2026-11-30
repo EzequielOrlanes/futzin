@@ -118,6 +118,11 @@ public final class Session {
      * um jogador. Uma nova partida só começa depois que a anterior termina.
      */
     public void startMatch(Duration duration, Instant now, RandomSource random) {
+        startMatch(duration, null, now, random);
+    }
+
+    /** @param goalLimit gols que um time precisa para a partida acabar; nulo se não houver limite */
+    public void startMatch(Duration duration, Integer goalLimit, Instant now, RandomSource random) {
         finishMatchIfTimeIsUp(now, random);
         if (match != null && !match.isFinished()) {
             throw new MatchNotAllowedException("Já existe uma partida em andamento");
@@ -125,7 +130,7 @@ public final class Session {
         if (playersOf(Team.RED).isEmpty() || playersOf(Team.BLUE).isEmpty()) {
             throw new MatchNotAllowedException("Cada time precisa de pelo menos 1 jogador");
         }
-        match = new Match(now, duration);
+        match = new Match(now, duration, goalLimit);
     }
 
     /** Encerra a partida, mesmo com tempo restante, e troca o time perdedor com a reserva. */
@@ -146,9 +151,15 @@ public final class Session {
         return true;
     }
 
-    /** Conta um gol para o time do jogador. */
+    /**
+     * Conta um gol para o time do jogador. Atingido o limite, a partida aguarda o anfitrião encerrá-la
+     * e não aceita novos gols; ainda é possível desfazer um gol ou marcar a assistência.
+     */
     public void recordGoal(int scorerNumber, Instant now) {
         Match current = matchInPlay(now);
+        if (current.isGoalLimitReached()) {
+            throw new MatchNotAllowedException("O limite de gols foi atingido");
+        }
         Team team = teamOfStarter(scorerNumber);
         match = current.withGoal(new Goal(++lastGoalId, team, scorerNumber, null));
     }
@@ -225,9 +236,9 @@ public final class Session {
     }
 
     /**
-     * Os primeiros da reserva entram no time perdedor; no empate, o perdedor é sorteado e quem passar
-     * do tamanho de um time entra no outro. Se não houver reservas para o time todo, os que ficam são
-     * sorteados. Quem sai vai para o fim da reserva.
+     * Os primeiros da reserva entram no time perdedor. No empate, o perdedor é sorteado; havendo
+     * reservas para dois times completos, os dois saem. Se não houver reservas para o time todo, os
+     * que ficam são sorteados. Quem sai vai para o fim da reserva.
      */
     private Optional<Rotation> rotate(Match finished, RandomSource random) {
         if (reserves.isEmpty()) {
@@ -240,8 +251,9 @@ public final class Session {
                 ? Team.values()[random.nextInt(Team.values().length)]
                 : red < blue ? Team.RED : Team.BLUE;
 
+        boolean bothLeave = drawn && reserves.size() >= 2 * teamSize;
         List<PlayerId> forLoser = takeReserves(teamSize);
-        List<PlayerId> forOther = drawn ? takeReserves(teamSize) : List.of();
+        List<PlayerId> forOther = bothLeave ? takeReserves(teamSize) : List.of();
         List<PlayerId> leaving = new ArrayList<>();
         leaving.addAll(makeRoom(loser, forLoser.size(), random));
         leaving.addAll(makeRoom(loser.opponent(), forOther.size(), random));

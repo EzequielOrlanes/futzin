@@ -26,7 +26,7 @@ O servidor sobe em `http://localhost:8080`. Por enquanto ele só inicia com o pe
 | `POST /api/sessions` | `{"hostNickname": "Dono", "teamSize": 5}`; ambos opcionais | Cria a sessão; sem apelido, o anfitrião só organiza |
 | `POST /api/sessions/{codigo}/participants` | `{"nickname": "Zeca"}` | Entra na sessão e participa do sorteio |
 | `GET /api/sessions/{codigo}` | | Mostra os times e a fila |
-| `POST /api/sessions/{codigo}/match` | `{"durationMinutes": 10}` | Anfitrião inicia a partida (ao menos 1 jogador por time) |
+| `POST /api/sessions/{codigo}/match` | `{"durationMinutes": 10, "goalLimit": 3}`; `goalLimit` opcional (1 a 20) | Anfitrião inicia a partida (ao menos 1 jogador por time) |
 
 | `POST /api/sessions/{codigo}/match/finish` | | Anfitrião encerra a partida; os reservas entram |
 | `POST /api/sessions/{codigo}/team-size` | `{"teamSize": 7}` | Anfitrião muda o tamanho dos times, entre partidas |

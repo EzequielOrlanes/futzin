@@ -22,6 +22,8 @@ export function match(overrides: Partial<Match> = {}): Match {
     startedAt: 'a',
     durationSeconds: 600,
     remainingMillis: 600_000,
+    goalLimit: null,
+    goalLimitReached: false,
     redScore: 0,
     blueScore: 0,
     goals: [],

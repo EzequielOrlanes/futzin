@@ -4,7 +4,8 @@ export interface SessionApi {
   /** Sem apelido, o anfitrião apenas organiza. */
   create(teamSize: number, hostNickname?: string): Promise<Session>
   join(code: string, nickname: string): Promise<Session>
-  startMatch(code: string, durationMinutes: number): Promise<Session>
+  /** Sem limite de gols, a partida só acaba pelo tempo ou pelo anfitrião. */
+  startMatch(code: string, durationMinutes: number, goalLimit?: number): Promise<Session>
   finishMatch(code: string): Promise<Session>
   changeTeamSize(code: string, teamSize: number): Promise<Session>
   addGoal(code: string, player: number): Promise<Session>

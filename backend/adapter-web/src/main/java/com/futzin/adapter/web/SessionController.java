@@ -38,7 +38,8 @@ public class SessionController {
     public record JoinSessionRequest(String nickname) {
     }
 
-    public record StartMatchRequest(Integer durationMinutes) {
+    /** {@code goalLimit} ausente significa partida sem limite de gols. */
+    public record StartMatchRequest(Integer durationMinutes, Integer goalLimit) {
     }
 
     private final CreateSession createSession;
@@ -103,7 +104,7 @@ public class SessionController {
             throw new IllegalArgumentException("A duração da partida é obrigatória");
         }
         Duration duration = Duration.ofMinutes(body.durationMinutes());
-        return response(startMatch.start(sessionCode(code), player, duration), player);
+        return response(startMatch.start(sessionCode(code), player, duration, body.goalLimit()), player);
     }
 
     @PostMapping("/{code}/match/finish")

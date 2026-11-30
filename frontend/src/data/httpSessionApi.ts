@@ -43,7 +43,8 @@ export function createHttpSessionApi(baseUrl: string, playerId: string): HttpSes
     finishMatch: (code) => request(`/${encodeURIComponent(code)}/match/finish`, undefined, 'POST'),
     changeTeamSize: (code, teamSize) => request(`/${encodeURIComponent(code)}/team-size`, { teamSize }),
     join: (code, nickname) => request(`/${encodeURIComponent(code)}/participants`, { nickname }),
-    startMatch: (code, durationMinutes) => request(`/${encodeURIComponent(code)}/match`, { durationMinutes }),
+    startMatch: (code, durationMinutes, goalLimit) =>
+      request(`/${encodeURIComponent(code)}/match`, { durationMinutes, goalLimit }),
     addGoal: (code, player) => request(`/${encodeURIComponent(code)}/match/goals`, { player }),
     addAssist: (code, player) => request(`/${encodeURIComponent(code)}/match/assists`, { player }),
     removeGoal: (code, goalId) =>

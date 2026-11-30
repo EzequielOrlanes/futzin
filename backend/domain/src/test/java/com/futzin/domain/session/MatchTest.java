@@ -38,4 +38,17 @@ class MatchTest {
     void rejectsDurationsOutsideTheLimits(long minutes) {
         assertThatIllegalArgumentException().isThrownBy(() -> new Match(START, Duration.ofMinutes(minutes)));
     }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 20})
+    void acceptsTheGoalLimits(int goalLimit) {
+        assertThat(new Match(START, Duration.ofMinutes(10), goalLimit).goalLimit()).isEqualTo(goalLimit);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 0, 21})
+    void rejectsGoalLimitsOutsideTheRange(int goalLimit) {
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> new Match(START, Duration.ofMinutes(10), goalLimit));
+    }
 }

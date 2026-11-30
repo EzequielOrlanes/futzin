@@ -73,7 +73,14 @@ export function SessionScreen({ code, api, feed, notifications, publicUrl, navig
       {spot && <YourSpot spot={spot} />}
       {!mustJoin && <NotificationButton code={code} notifications={notifications} />}
       {match?.finished && <RotationSummary session={session} match={match} />}
-      {session.youAreHost && playing && <EndMatchButton code={code} api={api} onEnded={replace} />}
+      {session.youAreHost && playing && (
+        <EndMatchButton code={code} api={api} onEnded={replace} goalLimitReached={playing.goalLimitReached} />
+      )}
+      {!session.youAreHost && playing?.goalLimitReached && (
+        <p role="status" className="warning">
+          Limite de gols atingido. Aguardando o anfitrião encerrar a partida.
+        </p>
+      )}
       {session.youAreHost && <StartMatchForm session={session} api={api} onStarted={replace} />}
       {session.youAreHost && !match && <Invite publicUrl={publicUrl} code={session.code} />}
       <Field

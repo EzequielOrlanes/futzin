@@ -128,13 +128,29 @@ class SessionControllerTest {
         session.join(new PlayerId("a"), new Nickname("Ana"), bound -> 0);
         session.join(new PlayerId("b"), new Nickname("Bia"), bound -> 0);
         session.startMatch(Duration.ofMinutes(10), NOW.minusSeconds(60), bound -> 0);
-        when(startMatch.start(CODE, HOST, Duration.ofMinutes(10))).thenReturn(session);
+        when(startMatch.start(CODE, HOST, Duration.ofMinutes(10), null)).thenReturn(session);
 
         mvc.perform(start("{\"durationMinutes\":10}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.match.startedAt").value("2026-01-01T19:59:00Z"))
                 .andExpect(jsonPath("$.match.durationSeconds").value(600))
                 .andExpect(jsonPath("$.match.remainingMillis").value(540000));
+    }
+
+    @Test
+    void startsAMatchWithAGoalLimitAndReportsWhenItIsReached() throws Exception {
+        Session session = Session.organizedBy(CODE, HOST);
+        session.join(new PlayerId("a"), new Nickname("Ana"), bound -> 0);
+        session.join(new PlayerId("b"), new Nickname("Bia"), bound -> 0);
+        session.startMatch(Duration.ofMinutes(10), 1, NOW, bound -> 0);
+        session.recordGoal(1, NOW);
+        when(startMatch.start(CODE, HOST, Duration.ofMinutes(10), 1)).thenReturn(session);
+
+        mvc.perform(start("{\"durationMinutes\":10,\"goalLimit\":1}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.match.goalLimit").value(1))
+                .andExpect(jsonPath("$.match.goalLimitReached").value(true))
+                .andExpect(jsonPath("$.match.finished").value(false));
     }
 
     @Test
@@ -146,14 +162,14 @@ class SessionControllerTest {
 
     @Test
     void forbidsPlayersWhoAreNotTheHost() throws Exception {
-        when(startMatch.start(CODE, HOST, Duration.ofMinutes(10))).thenThrow(new NotHostException());
+        when(startMatch.start(CODE, HOST, Duration.ofMinutes(10), null)).thenThrow(new NotHostException());
 
         mvc.perform(start("{\"durationMinutes\":10}")).andExpect(status().isForbidden());
     }
 
     @Test
     void reportsWhenTheMatchCannotStart() throws Exception {
-        when(startMatch.start(CODE, HOST, Duration.ofMinutes(10)))
+        when(startMatch.start(CODE, HOST, Duration.ofMinutes(10), null))
                 .thenThrow(new MatchNotAllowedException("Já existe uma partida em andamento"));
 
         mvc.perform(start("{\"durationMinutes\":10}"))
